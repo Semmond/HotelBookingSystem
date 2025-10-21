@@ -1,0 +1,46 @@
+﻿@model List<HotelBookingSystem.Models.Booking>
+
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["MyBookings"];
+}
+
+<div class="container">
+    <h1>@Localizer["MyBookings"]</h1>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var booking in Model)
+            {
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@Localizer["Booking"] #@booking.Id</h5>
+                            <p class="card-text">
+                                <strong>@Localizer["CheckIn"]:</strong> @booking.CheckIn.ToString("dd.MM.yyyy")<br>
+                                <strong>@Localizer["CheckOut"]:</strong> @booking.CheckOut.ToString("dd.MM.yyyy")<br>
+                                <strong>@Localizer["Status"]:</strong>
+                                <span class="badge @(booking.Status == "Подтверждено" ? "bg-success" : "bg-warning")">
+                                    @booking.Status
+                                </span>
+                            </p>
+                            <a href="@Url.Action("Details", "Rooms", new { id = booking.RoomId })" class="btn btn-outline-primary btn-sm">
+                                @Localizer["ViewRoom"]
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4>@Localizer["NoBookingsTitle"]</h4>
+            <p>@Localizer["NoBookingsMessage"] <a href="@Url.Action("Index", "Rooms")">@Localizer["RoomCatalog"]</a> @Localizer["ToMakeFirstBooking"]</p>
+        </div>
+    }
+</div>

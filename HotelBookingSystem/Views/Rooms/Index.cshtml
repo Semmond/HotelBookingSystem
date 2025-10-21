@@ -1,0 +1,43 @@
+﻿@model List<HotelBookingSystem.Models.Room>
+
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["AvailableRooms"];
+}
+
+<h1>@Localizer["AvailableRooms"]</h1>
+
+<div class="row">
+    @foreach (var room in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <img src="@room.ImageUrl" class="card-img-top" alt="@room.Name" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">@room.Name</h5>
+                    <p class="card-text">@room.Description</p>
+                    <p class="card-text">
+                        <strong>@Localizer["PricePerNight"]:</strong> @room.Price ₸<br />
+                    </p>
+                    <div class="btn-group" role="group">
+                        <a asp-action="Details" asp-route-id="@room.Id" class="btn btn-primary">
+                            @Localizer["ViewDetails"]
+                        </a>
+                        <a asp-action="Book" asp-route-id="@room.Id" class="btn btn-success">
+                            @Localizer["BookNow"]
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @Localizer["NoRoomsAvailable"]
+    </div>
+}

@@ -1,0 +1,141 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["HomePage"];
+}
+
+<!-- Герой-секция с фоновым изображением -->
+<div class="hero-section" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/hotel-hero.jpg') center/cover no-repeat; min-height: 80vh; display: flex; align-items: center;">
+    <div class="container text-white text-center">
+        <h1 class="display-3 fw-bold mb-4">@Localizer["LuxuryExperience"]</h1>
+        <p class="lead mb-4 fs-4">@Localizer["HotelSlogan"]</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="@Url.Action("Index", "Rooms")" class="btn btn-primary btn-lg px-4 py-2">
+                @Localizer["BookNow"]
+            </a>
+            <a href="#features" class="btn btn-outline-light btn-lg px-4 py-2">
+                @Localizer["LearnMore"]
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Преимущества -->
+<div id="features" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 mb-3">@Localizer["WhyChooseUs"]</h2>
+            <p class="lead text-muted">@Localizer["ExcellencePromise"]</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <span style="font-size: 3rem;">🏨</span>
+                </div>
+                <h4>@Localizer["LuxuryRooms"]</h4>
+                <p class="text-muted">@Localizer["LuxuryRoomsDesc"]</p>
+            </div>
+
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <span style="font-size: 3rem;">📍</span>
+                </div>
+                <h4>@Localizer["BestLocation"]</h4>
+                <p class="text-muted">@Localizer["BestLocationDesc"]</p>
+            </div>
+
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <span style="font-size: 3rem;">⭐</span>
+                </div>
+                <h4>@Localizer["FiveStarService"]</h4>
+                <p class="text-muted">@Localizer["FiveStarServiceDesc"]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Быстрое бронирование -->
+<div class="py-5 bg-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="display-6 mb-4">@Localizer["ReadyToRelax"]</h2>
+                <p class="lead mb-4">@Localizer["BookToday"]</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2">✅ @Localizer["FreeCancellation"]</li>
+                    <li class="mb-2">✅ @Localizer["BestPriceGuarantee"]</li>
+                    <li class="mb-2">✅ @Localizer["InstantConfirmation"]</li>
+                </ul>
+                <a href="@Url.Action("Index", "Rooms")" class="btn btn-primary btn-lg mt-3">
+                    @Localizer["ViewAllRooms"] →
+                </a>
+            </div>
+            <div class="col-md-6">
+                <img src="/images/hotel-interior.jpg" class="img-fluid rounded shadow" alt="Hotel Interior" style="max-height: 400px; width: 100%; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Отзывы -->
+<div class="py-5 bg-dark text-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 mb-3">@Localizer["GuestReviews"]</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card bg-secondary text-white h-100">
+                    <div class="card-body">
+                        <div class="mb-3">⭐⭐⭐⭐⭐</div>
+                        <p class="card-text">"@Localizer["Review1"]"</p>
+                        <footer class="blockquote-footer text-light mt-3">@Localizer["Reviewer1"]</footer>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-secondary text-white h-100">
+                    <div class="card-body">
+                        <div class="mb-3">⭐⭐⭐⭐⭐</div>
+                        <p class="card-text">"@Localizer["Review2"]"</p>
+                        <footer class="blockquote-footer text-light mt-3">@Localizer["Reviewer2"]</footer>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-secondary text-white h-100">
+                    <div class="card-body">
+                        <div class="mb-3">⭐⭐⭐⭐⭐</div>
+                        <p class="card-text">"@Localizer["Review3"]"</p>
+                        <footer class="blockquote-footer text-light mt-3">@Localizer["Reviewer3"]</footer>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .feature-icon {
+        transition: transform 0.3s ease;
+    }
+
+        .feature-icon:hover {
+            transform: scale(1.1);
+        }
+
+    .card {
+        transition: transform 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+</style>

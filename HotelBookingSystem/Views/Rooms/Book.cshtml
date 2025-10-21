@@ -1,0 +1,34 @@
+﻿@model HotelBookingSystem.Models.Booking
+
+@{
+    ViewData["Title"] = "Бронирование номера";
+}
+
+<div class="container">
+    <h1>Бронирование номера</h1>
+
+    <form asp-action="Book" method="post">
+        <input type="hidden" asp-for="RoomId" />
+
+        <div class="mb-3">
+            <label asp-for="CheckIn" class="form-label">Дата заезда</label>
+            <input asp-for="CheckIn" type="date" class="form-control" />
+            <span asp-validation-for="CheckIn" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CheckOut" class="form-label">Дата выезда</label>
+            <input asp-for="CheckOut" type="date" class="form-control" />
+            <span asp-validation-for="CheckOut" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Забронировать</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
