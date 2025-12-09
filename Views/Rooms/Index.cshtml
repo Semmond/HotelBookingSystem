@@ -1,0 +1,117 @@
+﻿@model List<HotelBookingSystem.Models.Room>
+@using HotelBookingSystem.Models
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["AvailableRooms"];
+    // 🔑 Получаем текущий фильтр из ViewBag, чтобы сохранить введенные значения
+    var filter = ViewBag.CurrentFilter as RoomFilterViewModel ?? new RoomFilterViewModel();
+}
+
+<div class="container mt-4">
+
+    <h1>@Localizer["AvailableRooms"]</h1>
+
+    @* ---------------------------------------------------------------------- *@
+    @* 🔑 ФОРМА ФИЛЬТРАЦИИ И СОРТИРОВКИ (С ПОЛЯМИ ВВОДА) *@
+    @* ---------------------------------------------------------------------- *@
+    <form asp-action="Index" method="get" class="mb-4 p-3 bg-light rounded shadow-sm">
+        <div class="row g-3">
+
+            @* 1. ПОЛЕ ПОИСКА (SearchTerm) *@
+            <div class="col-md-3">
+                <input type="text" name="SearchTerm" class="form-control"
+                       placeholder="@Localizer["SearchRoom"]"
+                       value="@filter.SearchTerm" />
+            </div>
+
+            @* 2. МИН. ЦЕНА (MinPrice) *@
+            <div class="col-md-2">
+                <input type="number" name="MinPrice" class="form-control"
+                       placeholder="@Localizer["MinPrice"]"
+                       value="@filter.MinPrice" />
+            </div>
+
+            @* 3. МАКС. ЦЕНА (MaxPrice) *@
+            <div class="col-md-2">
+                <input type="number" name="MaxPrice" class="form-control"
+                       placeholder="@Localizer["MaxPrice"]"
+                       value="@filter.MaxPrice" />
+            </div>
+
+            @* 4. КОЛИЧЕСТВО ГОСТЕЙ (MaxGuests) *@
+            <div class="col-md-2">
+                <input type="number" name="MaxGuests" class="form-control"
+                       placeholder="@Localizer["Guests"]"
+                       value="@filter.MaxGuests" min="1" />
+            </div>
+
+            @* 5. СОРТИРОВКА (SortOrder) *@
+            <div class="col-md-2">
+                <select name="SortOrder" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(filter.SortOrder))">@Localizer["DefaultSort"]</option>
+                    <option value="price_asc" selected="@(filter.SortOrder == "price_asc")">@Localizer["PriceLowToHigh"]</option>
+                    <option value="price_desc" selected="@(filter.SortOrder == "price_desc")">@Localizer["PriceHighToLow"]</option>
+                </select>
+            </div>
+
+            @* 6. КНОПКА ПРИМЕНИТЬ *@
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">@Localizer["ApplyFilter"]</button>
+            </div>
+        </div>
+    </form>
+    @* ---------------------------------------------------------------------- *@
+
+
+    <div class="row">
+        @foreach (var room in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    @* h-100 для одинаковой высоты карточек *@
+                    <img src="@room.ImageUrl" class="card-img-top" alt="@room.Name" style="height: 200px; object-fit: cover;">
+                    <div class="card-body d-flex flex-column">
+                        @* flex-column для прижатия кнопки к низу *@
+                        <h5 class="card-title text-primary">@room.Name</h5>
+
+                        @* Добавляем вывод MaxOccupancy *@
+                        <p class="text-muted small">
+                            <i class="fas fa-users"></i> @room.MaxOccupancy @Localizer["Guests"]
+                        </p>
+
+                        <p class="card-text text-muted small mb-3">
+                            @* Ограничение описания для лучшего вида *@
+                            @(room.Description.Length > 100 ? room.Description.Substring(0, 100) + "..." : room.Description)
+                        </p>
+
+                        <p class="card-text mt-auto">
+                            @* mt-auto прижимает цену к низу *@
+                            <strong>@Localizer["PricePerNight"]:</strong>
+                            <span class="text-success fs-5">@room.Price.ToString("N0") ₸</span>
+                        </p>
+
+                        <div class="btn-group mt-2" role="group">
+                            @* 🔑 КНОПКА ПОДРОБНЕЕ (Details) *@
+                            <a asp-controller="Rooms" asp-action="Details" asp-route-id="@room.Id" class="btn btn-outline-primary">
+                                @Localizer["ViewDetails"]
+                            </a>
+                            @* 🔑 КНОПКА ЗАБРОНИРОВАТЬ (Book) - Исправлена на BookingController *@
+                            <a asp-controller="Booking" asp-action="Create" asp-route-roomId="@room.Id" class="btn btn-success">
+                                @Localizer["BookNow"]
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            @Localizer["NoRoomsAvailable"]
+        </div>
+    }
+
+</div>

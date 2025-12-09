@@ -1,0 +1,87 @@
+﻿@model IEnumerable<HotelBookingSystem.Models.Review>
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    // Явно используем .Value, чтобы избежать потенциальных проблем с типом LocalizedHtmlString.
+    ViewData["Title"] = Localizer["ManageReviewsTitle"].Value;
+}
+
+<div class="container mt-5">
+    <h2>@Localizer["ManageReviewsTitle"]</h2>
+    <hr />
+
+    @* Вывод сообщений об успехе/ошибке *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">@Localizer["NoReviewsToManage"]</div>
+    }
+    else
+    {
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>
+                        @Localizer["ReviewUser"]
+                    </th>
+                    <th>
+                        @Localizer["ReviewText"]
+                    </th>
+                    <th>
+                        @Localizer["ReviewDate"]
+                    </th>
+                    <th>
+                        @Localizer["ReviewStatus"]
+                    </th>
+                    <th>@Localizer["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="@(item.IsApproved ? "table-success" : "table-warning")">
+                        <td>
+                            @* Отображаем имя пользователя или "Анонимный". Тут оператор ?? корректен, так как Localizer["Key"] неявно преобразуется в string в контексте операнда @() *@
+                            @(item.User?.Username ?? Localizer["AnonymousUser"].Value)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Text)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.DateCreated)
+                        </td>
+                        <td>
+                            @(item.IsApproved? Localizer["Approved"] : Localizer["Pending"])
+                        </td>
+                        <td>
+                            @if (!item.IsApproved)
+                            {
+                                <form asp-action="ApproveReview" asp-route-id="@item.Id" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success">@Localizer["Approve"]</button>
+                                </form>
+                            }
+                            <form asp-action="DeleteReview" asp-route-id="@item.Id" method="post" style="display:inline;"
+                                  onsubmit="return confirm('@Localizer["ConfirmDeleteReview"].Value');">
+                                @* Добавлено .Value для confirm() для гарантированной передачи string в JS *@
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-danger">@Localizer["Delete"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@* Внимание: для работы этого представления необходимо добавить соответствующие ключи локализации *@

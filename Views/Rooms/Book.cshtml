@@ -1,0 +1,74 @@
+﻿@model HotelBookingSystem.Models.BookingModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@{
+    // Устанавливаем заголовок из локализации
+    ViewData["Title"] = Localizer["BookThisRoomTitle"];
+    // ViewBag.MinDate устанавливается в контроллере BookingController
+    string minDate = ViewBag.MinDate;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2 class="mb-4">@Localizer["BookRoomHeader"]: @Model.RoomName</h2>
+            <h4 class="text-success mb-4">@Model.Price.ToString("N0") ₸ / @Localizer["PerNight"]</h4>
+
+            @* 🔑 Отображение общих ошибок валидации (включая ошибку "RoomNotAvailable") *@
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+            @* ФОРМА БРОНИРОВАНИЯ: Отправляем данные на [HttpPost] Create в BookingController *@
+            <form asp-controller="Booking" asp-action="Create" method="post" class="card p-4 shadow-sm">
+                @Html.AntiForgeryToken()
+
+                @* Скрытые поля для передачи ID, имени и цены номера *@
+                <input type="hidden" asp-for="RoomId" />
+                <input type="hidden" asp-for="RoomName" />
+                <input type="hidden" asp-for="Price" />
+
+                <div class="mb-3">
+                    <label asp-for="CheckInDate" class="form-label">@Localizer["CheckIn"]:</label>
+                    @* 🔑 type="text" и id для активации jQuery UI Datepicker *@
+                    <input asp-for="CheckInDate" type="text" class="form-control datepicker" required id="CheckInDate" />
+                    <span asp-validation-for="CheckInDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CheckOutDate" class="form-label">@Localizer["CheckOut"]:</label>
+                    @* 🔑 type="text" и id для активации jQuery UI Datepicker *@
+                    <input asp-for="CheckOutDate" type="text" class="form-control datepicker" required id="CheckOutDate" />
+                    <span asp-validation-for="CheckOutDate" class="text-danger"></span>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">@Localizer["BookThisRoom"]</button>
+
+                    <a asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId" class="btn btn-outline-secondary">
+                        @Localizer["CancelAndBack"]
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* Подключение скриптов для клиентской валидации *@
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Инициализация Datepicker.
+        // Скрипты jQuery и jQuery UI подключены в _Layout.cshtml.
+        $(function () {
+            $("#CheckInDate, #CheckOutDate").datepicker({
+                dateFormat: "yy-mm-dd", // Важный формат
+                minDate: 0,
+                autoclose: true,
+                changeMonth: true,
+                changeYear: true
+            });
+        });
+    </script>
+}

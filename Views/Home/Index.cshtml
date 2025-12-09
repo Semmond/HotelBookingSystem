@@ -1,0 +1,204 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["HomePage"];
+}
+
+<div class="hero-section" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/hotel-hero.jpg') center/cover no-repeat; min-height: 80vh; display: flex; align-items: center;">
+    <div class="container text-white text-center">
+        <h1 class="display-3 fw-bold mb-4">@Localizer["LuxuryExperience"]</h1>
+        <p class="lead mb-4 fs-4">@Localizer["HotelSlogan"]</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="@Url.Action("Index", "Rooms")" class="btn btn-primary btn-lg px-4 py-2">
+                @Localizer["BookNow"]
+            </a>
+            <a href="#features" class="btn btn-outline-light btn-lg px-4 py-2">
+                @Localizer["LearnMore"]
+            </a>
+        </div>
+    </div>
+</div>
+
+<div id="features" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 mb-3">@Localizer["WhyChooseUs"]</h2>
+            <p class="lead text-muted">@Localizer["ExcellencePromise"]</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <span style="font-size: 3rem;">🏨</span>
+                </div>
+                <h4>@Localizer["LuxuryRooms"]</h4>
+                <p class="text-muted">@Localizer["LuxuryRoomsDesc"]</p>
+            </div>
+
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <span style="font-size: 3rem;">📍</span>
+                </div>
+                <h4>@Localizer["BestLocation"]</h4>
+                <p class="text-muted">@Localizer["BestLocationDesc"]</p>
+            </div>
+
+            <div class="col-md-4 text-center">
+                <div class="feature-icon mb-3">
+                    <span style="font-size: 3rem;">⭐</span>
+                </div>
+                <h4>@Localizer["FiveStarService"]</h4>
+                <p class="text-muted">@Localizer["FiveStarServiceDesc"]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="py-5 bg-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="display-6 mb-4">@Localizer["ReadyToRelax"]</h2>
+                <p class="lead mb-4">@Localizer["BookToday"]</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2">✅ @Localizer["FreeCancellation"]</li>
+                    <li class="mb-2">✅ @Localizer["BestPriceGuarantee"]</li>
+                    <li class="mb-2">✅ @Localizer["InstantConfirmation"]</li>
+                </ul>
+                <a href="@Url.Action("Index", "Rooms")" class="btn btn-primary btn-lg mt-3">
+                    @Localizer["ViewAllRooms"] →
+                </a>
+            </div>
+            <div class="col-md-6">
+                <img src="/images/hotel-interior.jpg" class="img-fluid rounded shadow" alt="Hotel Interior" style="max-height: 400px; width: 100%; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="py-5 bg-dark text-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 mb-3">@Localizer["GuestReviews"]</h2>
+        </div>
+
+        <div id="review-container" class="row justify-content-center">
+            <p class="text-center">@Localizer["LoadingReviews"]</p>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .feature-icon {
+        transition: transform 0.3s ease;
+    }
+
+        .feature-icon:hover {
+            transform: scale(1.1);
+        }
+
+    .card {
+        transition: transform 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+</style>
+
+@section Scripts {
+    <script>
+        // Проверяем, что jQuery доступен
+        if (typeof jQuery == 'undefined') {
+            console.error("jQuery не загружен. Динамическая ротация не будет работать.");
+        } else {
+
+            $(document).ready(function () {
+                let reviewsData = [];
+                let currentIndex = 0;
+                // Интервал смены отзыва: 15000 миллисекунд (15 секунд)
+                const displayDuration = 15000;
+
+                // 1. Функция для создания HTML разметки отзыва
+                function formatReview(review) {
+                    let stars = '';
+                    for (let i = 0; i < review.rating; i++) {
+                        stars += '⭐';
+                    }
+
+                    // Используем Bootstrap-карточку для отображения
+                    // col-md-6 используется, чтобы отзыв был шире, так как он один на странице
+                    return `
+                        <div class="col-md-8 review-card">
+                            <div class="card bg-secondary text-white h-100 shadow">
+                                <div class="card-body">
+                                    <div class="mb-3">${stars}</div>
+                                    <p class="card-text">"${review.text}"</p>
+                                    <footer class="blockquote-footer text-light mt-3">
+                                        ${review.userName} — Номер: ${review.roomName}
+                                        <br><small class="text-muted">(${review.dateCreated})</small>
+                                    </footer>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 2. Функция для отображения текущего отзыва
+                function displayReview() {
+                    const review = reviewsData[currentIndex];
+                    if (review) {
+                        const newHtml = formatReview(review);
+                        const container = $('#review-container');
+
+                        // Плавная смена: Fade out, изменить контент, Fade in
+                        container.fadeOut(700, function() {
+                            container.html(newHtml);
+                            container.fadeIn(700);
+                        });
+                    }
+                }
+
+                // 3. Функция для перехода к следующему отзыву
+                function nextReview() {
+                    currentIndex = (currentIndex + 1) % reviewsData.length;
+                    displayReview();
+                }
+
+                // 4. Загрузка отзывов с сервера через AJAX
+                function loadReviews() {
+                    $.ajax({
+                        // URL указывает на метод GetApprovedReviews в HomeController
+                        url: '@Url.Action("GetApprovedReviews", "Home")',
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function (data) {
+                            if (data && data.length > 0) {
+                                reviewsData = data;
+                                currentIndex = 0;
+
+                                // Отображаем первый отзыв и запускаем ротацию
+                                displayReview();
+                                setInterval(nextReview, displayDuration);
+                            } else {
+                                $('#review-container').html('<p class="text-center">@Localizer["NoReviewsYet"]</p>');
+                            }
+                        },
+                        error: function (error) {
+                            console.error("Ошибка загрузки отзывов:", error);
+                            $('#review-container').html('<p class="text-center">@Localizer["ReviewLoadingError"]</p>');
+                        }
+                    });
+                }
+
+                loadReviews(); // Запускаем процесс
+            });
+        }
+    </script>
+}

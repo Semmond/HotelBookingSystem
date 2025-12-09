@@ -1,0 +1,77 @@
+﻿@model HotelBookingSystem.Models.Room // Замените на вашу фактическую модель Room
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["RoomDetailsTitle"];
+}
+
+<div class="container mt-5">
+    <h2>@Localizer["RoomDetailsTitle"]</h2>
+    <hr />
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <div>
+        <dl class="row">
+            <dt class="col-sm-3">
+                @Localizer["RoomName"]
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Name)
+            </dd>
+
+            <dt class="col-sm-3">
+                @Localizer["RoomDescription"]
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Description)
+            </dd>
+
+            <dt class="col-sm-3">
+                @Localizer["RoomPrice"]
+            </dt>
+            <dd class="col-sm-9">
+                @Model.Price.ToString("C") @Localizer["PerNight"]
+            </dd>
+
+            <dt class="col-sm-3">
+                @Localizer["RoomCapacity"]
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Capacity) @Localizer["Persons"]
+            </dd>
+
+            @* Раскомментируйте, если есть свойство Category
+            <dt class="col-sm-3">
+                @Localizer["RoomCategory"]
+            </dt>
+            <dd class="col-sm-9">
+                @(Model.Category?.Name ?? Localizer["NotSpecified"])
+            </dd>
+            *@
+
+            <dt class="col-sm-3">
+                @Localizer["RoomIsAvailable"]
+            </dt>
+            <dd class="col-sm-9">
+                @(Model.IsAvailable? Localizer["Available"] : Localizer["Unavailable"])
+            </dd>
+        </dl>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">@Localizer["Edit"]</a>
+
+        <form asp-action="DeleteRoom" asp-route-id="@Model?.Id" method="post" style="display:inline;"
+              onsubmit="return confirm('@Localizer["ConfirmDeleteRoom"]');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">@Localizer["Delete"]</button>
+        </form>
+
+        <a asp-action="ManageRooms" class="btn btn-secondary">@Localizer["BackToList"]</a>
+    </div>
+</div>
